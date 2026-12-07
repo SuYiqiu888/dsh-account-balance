@@ -4,10 +4,11 @@ DeepSeek Harness 侧边栏账户余额插件。它在左下角用户名上方提
 
 ## 功能
 
-- 自定义 HTTP GET 请求 URL
+- 自定义 HTTP GET 请求 URL；默认按脚本规范请求 `{{baseUrl}}/v1/usage`
 - 自定义任意数量的 Header
 - 支持 `{{baseUrl}}`、`{{apiKey}}` 变量
-- 支持 JSON 路径：`data.balance`、`data.items[0].total`、`$.data.balance`、`data["a.b"]`
+- 支持 JSON 路径：`remaining`（自动读取 `response.remaining`、`response.quota.remaining`、`response.balance`），以及 `data.balance`、`data.items[0].total` 等自定义路径
+- 默认使用脚本中的 `unit`（缺省为 USD）和 `is_active` / `isValid` 有效性字段
 - Host 半侧发起请求，避免浏览器 CORS 限制
 - 左下角显示解析结果，支持手动刷新和 5 分钟自动刷新
 - 支持多个 API 配置：新建、切换、删除
@@ -36,10 +37,10 @@ DeepSeek Harness 侧边栏账户余额插件。它在左下角用户名上方提
 | 字段 | 默认值 |
 |---|---|
 | API 名称 | `默认 API` |
-| URL | `{{baseUrl}}/credits` |
+| URL | `{{baseUrl}}/v1/usage` |
 | Base URL | 空 |
 | Header | `Authorization: Bearer {{apiKey}}` |
-| 结果 JSON 键 | `data.total_usage` |
+| 结果 JSON 键 | `remaining`（自动兼容 `quota.remaining` / `balance`） |
 | 自动刷新 | 5 分钟 |
 
 如果宿主进程环境存在 `DSH_BALANCE_API_KEY` 或 `CC_SWITCH_DSH_QIU`，首次创建默认配置时会自动填入 API Key。已有配置不会被覆盖。

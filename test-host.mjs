@@ -18,7 +18,7 @@ const target = http.createServer(async (req, res) => {
   }
   const balance = url.searchParams.get('v') === null ? 2.79 : Number(url.searchParams.get('v'))
   res.setHeader('content-type', 'application/json')
-  res.end(JSON.stringify({ data: { balance, nested: { list: [{ total: '42.5' }] } } }))
+  res.end(JSON.stringify({ remaining: balance, unit: 'USD', data: { balance, nested: { list: [{ total: '42.5' }] } } }))
 })
 await new Promise((resolve) => target.listen(0, '127.0.0.1', resolve))
 const targetPort = target.address().port
@@ -73,7 +73,7 @@ async function waitForResult() {
 
 let payload = await call('/state')
 assert.equal(payload.ok, true)
-assert.equal(payload.state.config.jsonPath, 'data.total_usage')
+assert.equal(payload.state.config.jsonPath, 'remaining')
 let state = await waitForResult()
 assert.equal(state.result.ok, false)
 assert.match(state.result.error, /API Key/)
@@ -90,7 +90,7 @@ payload = await call('/config', 'POST', {
 assert.equal(payload.ok, true)
 state = await waitForResult()
 assert.equal(state.result.ok, true, JSON.stringify(state.result))
-assert.equal(state.result.display, '2.79')
+assert.equal(state.result.display, '2.79 USD')
 assert.equal(seenAuth, 'Bearer secret-key')
 
 // Array + bracket path.
@@ -104,7 +104,7 @@ payload = await call('/config', 'POST', {
 })
 state = await waitForResult()
 assert.equal(state.result.ok, true, JSON.stringify(state.result))
-assert.equal(state.result.display, '42.5')
+assert.equal(state.result.display, '42.5 USD')
 
 // Missing path reports a readable error instead of a fake 0.
 payload = await call('/config', 'POST', {
@@ -135,8 +135,8 @@ assert.match(payload.state.result.error, /已停用/)
 // Reset returns to the shipped defaults.
 payload = await call('/reset', 'POST', {})
 assert.equal(payload.ok, true)
-assert.equal(payload.state.config.url, '{{baseUrl}}/credits')
-assert.equal(payload.state.config.jsonPath, 'data.total_usage')
+assert.equal(payload.state.config.url, '{{baseUrl}}/v1/usage')
+assert.equal(payload.state.config.jsonPath, 'remaining')
 
 // Bad JSON body.
 const bad = await fetch(base + '/config', {
@@ -194,10 +194,10 @@ await call('/config', 'POST', {
   jsonPath: 'data.balance',
 })
 state = await waitForResult()
-assert.equal(state.result.display, '2', JSON.stringify(state.result))
+assert.equal(state.result.display, '2 USD', JSON.stringify(state.result))
 await new Promise((resolve) => setTimeout(resolve, 1800))
 state = (await call('/state')).state
-assert.equal(state.result.display, '2', 'a late response from the old config overwrote the new one')
+assert.equal(state.result.display, '2 USD', 'a late response from the old config overwrote the new one')
 
 await new Promise((resolve) => app.close(resolve))
 await new Promise((resolve) => target.close(resolve))
