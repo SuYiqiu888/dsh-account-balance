@@ -1,6 +1,6 @@
 {
   "name": "dsh-account-balance",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DSH 侧边栏多 API 账户余额插件：支持自定义 HTTP、Header、JSON 解析和手动切换。", 
   "type": "module",
   "main": "lib/index.js",
